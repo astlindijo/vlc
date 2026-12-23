@@ -633,6 +633,11 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
                                              fallbackImage:NSImageNameActionTemplate
                                                 buttonType:type
                                                     action:action];
+    if (isJump) {
+        // Keep the grid title compact, but announce the configured duration.
+        button.toolTip = control.toolTip;
+        button.accessibilityLabel = control.accessibilityLabel;
+    }
     button.target = isMute ? self : control.target;
     button.image = control.image ?: button.image;
     button.enabled = control.enabled;

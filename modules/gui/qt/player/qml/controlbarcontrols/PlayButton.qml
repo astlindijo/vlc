@@ -55,7 +55,7 @@ T.Control {
                                                                   : 1.00
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Play/Pause")
+    Accessible.name: Accessible.checked ? qsTr("Pause") : qsTr("Play")
     AccessibleCompat.id: "playButton"
     Accessible.checkable: true
     Accessible.checked: Player.playingState !== Player.PLAYING_STATE_PAUSED
@@ -108,12 +108,12 @@ T.Control {
 
     Keys.onReleased: (event) => {
         if (KeyHelper.matchOk(event)) {
-            if (!event.isAutoRepeat) {
+            // A long press already consumed the key to stop playback.
+            if (!event.isAutoRepeat && _keyOkPressed) {
                 _keyOkPressed = false
                 keyHoldTimer.stop()
                 innerRectangle.state = ""
-                if (Player.playingState !== Player.PLAYING_STATE_STOPPED)
-                    MainPlaylistController.togglePlayPause()
+                MainPlaylistController.togglePlayPause()
             }
             event.accepted = true
         }

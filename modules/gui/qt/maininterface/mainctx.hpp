@@ -132,6 +132,7 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(QWindow* intfMainWindow READ intfMainWindow CONSTANT FINAL)
     Q_PROPERTY(bool videoSurfaceCanHaveFractionalPosition READ videoSurfaceCanHaveFractionalPosition CONSTANT FINAL)
     Q_PROPERTY(bool useGlobalShortcuts READ getUseGlobalShortcuts WRITE setUseGlobalShortcuts NOTIFY useGlobalShortcutsChanged FINAL)
+    Q_PROPERTY(int shortJumpSeconds READ shortJumpSeconds NOTIFY shortJumpSecondsChanged FINAL)
     Q_PROPERTY(int maxVolume READ maxVolume NOTIFY maxVolumeChanged FINAL)
     Q_PROPERTY(float safeArea READ safeArea NOTIFY safeAreaChanged FINAL)
     Q_PROPERTY(VideoSurfaceProvider* videoSurfaceProvider READ getVideoSurfaceProvider WRITE setVideoSurfaceProvider NOTIFY hasEmbededVideoChanged FINAL)
@@ -267,6 +268,7 @@ public:
     inline void reloadFromSettings() { loadFromSettingsImpl(true); }
     inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts; }
     void setUseGlobalShortcuts(bool useGlobalShortcuts );
+    inline int shortJumpSeconds() const { return m_shortJumpSeconds; }
     inline int maxVolume() const { return m_maxVolume; }
 
     inline float safeArea() const { return m_safeArea; }
@@ -486,6 +488,7 @@ protected:
 
     bool m_preferHotkeys = false;
 
+    int m_shortJumpSeconds = 0;
     int m_maxVolume = 125;
 
     float m_safeArea = 0.0;
@@ -607,6 +610,7 @@ signals:
 
     void useGlobalShortcutsChanged( bool );
 
+    void shortJumpSecondsChanged();
     void maxVolumeChanged();
 
     void safeAreaChanged();

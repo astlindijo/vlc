@@ -29,6 +29,14 @@ import VLC.Style
 QtObject {
     readonly property string controlPath : "qrc:///qt/qml/VLC/PlayerControls/"
 
+    readonly property string skipBackIcon: MainCtx.shortJumpSeconds === 10 ? VLCIcons.skip_back : VLCIcons.ic_fluent_chevron_left_24
+    readonly property string skipBackText: MainCtx.shortJumpSeconds > 0
+        ? qsTr("Jump backward %1 s").arg(MainCtx.shortJumpSeconds) : qsTr("Jump backward")
+
+    readonly property string skipForwardIcon: MainCtx.shortJumpSeconds === 10 ? VLCIcons.skip_for : VLCIcons.ic_fluent_chevron_right_24
+    readonly property string skipForwardText: MainCtx.shortJumpSeconds > 0
+        ? qsTr("Jump forward %1 s").arg(MainCtx.shortJumpSeconds) : qsTr("Jump forward")
+
     readonly property var controlList: [
         { id: ControlListModel.PLAY_BUTTON, file: "PlayButton.qml", label: VLCIcons.play_filled, text: qsTr("Play") },
         { id: ControlListModel.STOP_BUTTON, file: "StopButton.qml", label: VLCIcons.stop, text: qsTr("Stop") },
@@ -46,8 +54,8 @@ QtObject {
         { id: ControlListModel.FRAME_PREV_BUTTON, file: "FrameNextButton.qml", label: VLCIcons.next_frame, text: qsTr("Next Frame") },
         { id: ControlListModel.FRAME_NEXT_BUTTON, file: "FramePrevButton.qml", label: VLCIcons.previous_frame, text: qsTr("Previous Frame") },
         { id: ControlListModel.REVERSE_BUTTON, file: "ReverseButton.qml", label: VLCIcons.play_reverse, text: qsTr("Trickplay Reverse") },
-        { id: ControlListModel.SKIP_BACK_BUTTON, file: "SkipBackButton.qml", label: VLCIcons.skip_back, text: qsTr("Step backward") },
-        { id: ControlListModel.SKIP_FW_BUTTON, file: "SkipForwardButton.qml", label: VLCIcons.skip_for, text: qsTr("Step forward") },
+        { id: ControlListModel.SKIP_BACK_BUTTON, file: "SkipBackButton.qml", label: skipBackIcon, text: skipBackText },
+        { id: ControlListModel.SKIP_FW_BUTTON, file: "SkipForwardButton.qml", label: skipForwardIcon, text: skipForwardText },
         { id: ControlListModel.QUIT_BUTTON, file: "QuitButton.qml", label: VLCIcons.clear, text: qsTr("Quit") },
         { id: ControlListModel.RANDOM_BUTTON, file: "RandomButton.qml", label: VLCIcons.shuffle, text: qsTr("Random") },
         { id: ControlListModel.LOOP_BUTTON, file: "LoopButton.qml", label: VLCIcons.repeat_all, text: qsTr("Loop") },

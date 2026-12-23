@@ -773,12 +773,8 @@ FocusScope {
                                 componentCompleted = true
                             }
 
-                            Widgets.IconToolButton {
-                                text: VLCIcons.skip_back
+                            SkipBackButton {
                                 font.pixelSize: VLCStyle.icon_audioPlayerButton
-                                onClicked: Player.jumpBwd()
-                                description: qsTr("Step back")
-
                                 AccessibleCompat.id: "audioStepBackButton"
                             }
 
@@ -804,12 +800,8 @@ FocusScope {
                                 AccessibleCompat.id: "audioLyricsButton"
                             }
 
-                            Widgets.IconToolButton{
-                                text: VLCIcons.skip_for
+                            SkipForwardButton {
                                 font.pixelSize: VLCStyle.icon_audioPlayerButton
-                                onClicked: Player.jumpFwd()
-                                description: qsTr("Step forward")
-
                                 AccessibleCompat.id: "audioStepForwardButton"
                             }
                         }

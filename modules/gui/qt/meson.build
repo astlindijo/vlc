@@ -751,6 +751,7 @@ qml_modules += {
        'player/qml/PlayerToolbarVisibilityFSM.qml',
        'player/qml/MinimalView.qml',
        'player/qml/ResumeDialog.qml',
+       'player/qml/SeekPreview.qml',
        'player/qml/SliderBar.qml',
        'player/qml/TopBar.qml',
        'player/qml/TracksMenu.qml',
@@ -980,6 +981,7 @@ qml_modules += {
 
 qml_tests = {
     'tst_FSM': files('tests/tst_FSM.qml'),
+    'tst_SeekPreview': files('tests/tst_SeekPreview.qml'),
 }
 
 qmllibs = []

@@ -39,7 +39,8 @@ T.ProgressBar {
     readonly property real _scaledSeekPointsRadius: _seekPointsRadius * _hoveredScalingFactor
 
     property bool _currentChapterHovered: false
-    property real _tooltipPosition: (Widgets.PointingToolTipAttached.instance?.pos.x ?? 0.0) / width
+    readonly property bool _previewing: enabled && hoverHandler.hovered && !dragHandler.active
+    readonly property real _tooltipPosition: _previewing ? preview.targetPosition : control.position
 
     property color backgroundColor: Theme.bg.primary
     property real touchHandlerMargin: VLCStyle.touchHandlerMargin
@@ -77,8 +78,8 @@ T.ProgressBar {
         let _text
 
         const length = Player.length
-        if (hoverHandler.hovered)
-            _text = length.scale(Widgets.PointingToolTipAttached.instance.pos.x / control.width)
+        if ((control._previewing || dragHandler.active) && length.valid())
+            _text = length.scale(control._tooltipPosition)
         else
             _text = Player.time
 
@@ -90,8 +91,7 @@ T.ProgressBar {
         return _text
     }
 
-    Widgets.PointingToolTipAttached.pos: Qt.point(hoverHandler.hovered ? Helpers.clamp(hoverHandler.point.position.x, 0, control.availableWidth)
-                                                                       : (control.visualPosition * control.width), 0)
+    Widgets.PointingToolTipAttached.pos: Qt.point(control._previewing ? preview.boundedX : control.visualPosition * control.availableWidth, 0)
 
     FSM {
         id: fsm
@@ -557,6 +557,15 @@ T.ProgressBar {
         }
     }
 
+    SeekPreview {
+        id: preview
+        anchors.fill: parent
+        visible: control._previewing
+        position: control.visualPosition
+        targetX: hoverHandler.point.position.x
+        color: control.Theme.accent
+    }
+
     Rectangle {
         id: sliderHandle
 
@@ -617,8 +626,7 @@ T.ProgressBar {
             }
         ]
 
-        state: (hoverHandler.hovered || control.visualFocus)
-               ? ((control._currentChapterHovered || (Player.hasChapters && fsm._state === fsm.fsmHeld)) ? "visibleLarge" : "visible")
-               : "hidden"
+        state: (dragHandler.active || (hoverHandler.hovered && control._currentChapterHovered)) ? "visibleLarge"
+             : (hoverHandler.hovered || control.visualFocus) ? "visible" : "hidden"
     }
 }

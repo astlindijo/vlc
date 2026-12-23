@@ -20,17 +20,18 @@ import QtQuick
 
 import VLC.Widgets as Widgets
 import VLC.Style
+import VLC.MainInterface
 import VLC.Player
 import VLC.Util
 
 Widgets.IconToolButton {
     id: stepBackBtn
 
-    enabled: Player.seekable
+    enabled: Player.seekable && MainCtx.shortJumpSeconds > 0
 
-    text: VLCIcons.skip_back
+    text: PlayerControlbarControls.skipBackIcon
     onClicked: Player.jumpBwd()
-    description: qsTr("Step back")
+    description: PlayerControlbarControls.skipBackText
 
     AccessibleCompat.id: "skipBackButton"
 }

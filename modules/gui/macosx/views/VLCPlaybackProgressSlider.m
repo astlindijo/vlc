@@ -57,6 +57,16 @@
     return self;
 }
 
+- (NSString *)accessibilityValueDescription
+{
+    const double range = self.maxValue - self.minValue;
+    if (self.mediaDuration <= 0 || range <= 0 || self.indefinite) {
+        return super.accessibilityValueDescription;
+    }
+    const double fraction = (self.doubleValue - self.minValue) / range;
+    return [NSString stringWithTimeFromTicks:(vlc_tick_t)(fraction * self.mediaDuration)];
+}
+
 - (void)scrollWheel:(NSEvent *)event
 {
     if (!self.scrollable) {

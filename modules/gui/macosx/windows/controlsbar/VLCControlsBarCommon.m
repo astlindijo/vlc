@@ -75,6 +75,7 @@
     VLCPlayerController *_playerController;
 
     BOOL _jumpButtonsHidden;
+    int64_t _shortJumpSize;
     CGFloat _jumpBackwardButtonOriginalWidth;
     CGFloat _jumpForwardButtonOriginalWidth;
     CGFloat _jumpBackwardButtonOriginalSpacing;
@@ -133,21 +134,18 @@
     self.playButton.toolTip = _NS("Play");
     self.playButton.accessibilityLabel = self.playButton.toolTip;
 
-    self.backwardButton.toolTip = _NS("Backward");
-    self.backwardButton.accessibilityLabel = _NS("Seek backward");
-    self.backwardButton.accessibilityTitle = self.backwardButton.toolTip;
+    self.backwardButton.toolTip = _NS("Previous");
+    self.forwardButton.toolTip = _NS("Next");
 
-    self.forwardButton.toolTip = _NS("Forward");
-    self.forwardButton.accessibilityLabel = _NS("Seek forward");
-    self.forwardButton.accessibilityTitle = self.forwardButton.toolTip;
-
-    self.jumpBackwardButton.toolTip = _NS("Jump backwards");
-    self.jumpBackwardButton.accessibilityLabel = _NS("Jump backwards in current item");
-    self.jumpBackwardButton.accessibilityTitle = self.jumpBackwardButton.toolTip;
-
-    self.jumpForwardButton.toolTip = _NS("Jump forwards");
-    self.jumpForwardButton.accessibilityLabel = _NS("Jump forwards in current item");
-    self.jumpForwardButton.accessibilityTitle = self.jumpForwardButton.toolTip;
+    [notificationCenter addObserver:self
+                           selector:@selector(updateJumpButtons:)
+                               name:VLCConfigurationChangedNotification
+                             object:nil];
+    [notificationCenter addObserver:self
+                           selector:@selector(updateJumpButtonAvailability:)
+                               name:VLCPlayerCapabilitiesChanged
+                             object:nil];
+    [self updateJumpButtons:nil];
 
     self.timeSlider.accessibilityLabel = _NS("Playback position");
     self.timeSlider.accessibilityTitle = _NS("Position");
@@ -179,31 +177,6 @@
                                       accessibilityDescription:_NS("Muted")];
         _unmutedVolumeImage = [NSImage imageWithSystemSymbolName:@"speaker.wave.3.fill"
                                         accessibilityDescription:_NS("Unmuted")];
-
-        const int64_t shortJumpSize = var_InheritInteger(getIntf(), "short-jump-size");
-        NSString * const shortJumpSizeString = [NSString stringWithFormat:@"%lli", shortJumpSize];
-        switch (shortJumpSize) {
-            case 90:
-            case 75:
-            case 60:
-            case 45:
-            case 30:
-            case 15:
-            case 10:
-            case 5:
-            {
-                NSString * const jumpForwardSymbolName =
-                    [NSString stringWithFormat:@"%@.arrow.trianglehead.clockwise",shortJumpSizeString];
-                NSString * const jumpBackwardSymbolName =
-                    [NSString stringWithFormat:@"%@.arrow.trianglehead.counterclockwise", shortJumpSizeString];
-                self.jumpForwardButton.image =
-                    [NSImage imageWithSystemSymbolName:jumpForwardSymbolName
-                              accessibilityDescription:_NS("Jump forward")];
-                self.jumpBackwardButton.image =
-                    [NSImage imageWithSystemSymbolName:jumpBackwardSymbolName
-                              accessibilityDescription:_NS("Jump backward")];
-            }
-        }
     } else {
         _playImage = NSImage.VLCPlayTemplateImage;
         _pressedPlayImage = NSImage.VLCPlayTemplateImage;
@@ -417,6 +390,10 @@
 
 - (IBAction)timeSliderAction:(id)sender
 {
+    if (!self.timeSlider.enabled) {
+        _isTimeSliderBeingDragged = NO;
+        return;
+    }
     if (![sender respondsToSelector:@selector(floatValue)]) {
         return;
     }
@@ -441,7 +418,9 @@
             _isTimeSliderBeingDragged = NO;
             break;
         default:
-            return;
+            // Keyboard and accessibility actions need not originate from a mouse event.
+            [_playerController setPositionPrecise:[sender floatValue]];
+            break;
     }
 }
 
@@ -475,6 +454,50 @@
     [self updatePlaybackControls:nil];
     [self updateCurrentItemDisplayControls:nil];
     [self playerStateUpdated:nil];
+}
+
+- (void)configureJumpButton:(NSButton *)button forward:(BOOL)forward seconds:(int64_t)seconds
+{
+    NSString *label;
+    if (seconds <= 0) {
+        label = forward ? _NS("Jump forward") : _NS("Jump backward");
+    } else {
+        label = forward ? _NPS("Jump forward %lld second", "Jump forward %lld seconds", seconds)
+                        : _NPS("Jump backward %lld second", "Jump backward %lld seconds", seconds);
+    }
+    button.toolTip = label;
+    button.accessibilityLabel = label;
+    button.accessibilityTitle = label;
+
+    if (@available(macOS 11.0, *)) {
+        // Only some intervals have numbered SF Symbols. Never keep an old number.
+        NSString * const symbol = forward ? @"goforward" : @"gobackward";
+        NSString * const numberedSymbol = [NSString stringWithFormat:@"%@.%lld", symbol, seconds];
+        NSImage *image = [NSImage imageWithSystemSymbolName:numberedSymbol accessibilityDescription:label]
+                      ?: [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:label];
+        if (@available(macOS 12.0, *)) {
+            if (button.image.symbolConfiguration != nil) {
+                image = [image imageWithSymbolConfiguration:button.image.symbolConfiguration];
+            }
+        }
+        button.image = image;
+        button.alternateImage = image;
+    }
+}
+
+- (void)updateJumpButtons:(NSNotification *)notification
+{
+    _shortJumpSize = var_InheritInteger(getIntf(), "short-jump-size");
+    [self configureJumpButton:self.jumpBackwardButton forward:NO seconds:_shortJumpSize];
+    [self configureJumpButton:self.jumpForwardButton forward:YES seconds:_shortJumpSize];
+    [self updateJumpButtonAvailability:notification];
+}
+
+- (void)updateJumpButtonAvailability:(NSNotification *)notification
+{
+    const BOOL enabled = _shortJumpSize > 0 && _playerController.seekable;
+    self.jumpBackwardButton.enabled = enabled;
+    self.jumpForwardButton.enabled = enabled;
 }
 
 - (void)updateTimeSlider:(NSNotification *)aNotification

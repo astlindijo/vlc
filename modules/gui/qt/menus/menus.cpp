@@ -660,17 +660,31 @@ void VLCMenuBar::PopupMenuControlEntries( QMenu *menu,
 
     if( !b_normal ) return;
 
-    action = menu->addAction( qtr( "&Jump Forward" ), THEMIM,
-             &PlayerController::jumpFwd );
-#ifndef __APPLE__ /* No icons in menus in Mac */
-    action->setIcon( ColorizedSvgIcon::colorizedIconForWidget( ":/menu/ic_fluent_skip_forward_10.svg", menu ) );
-#endif
+    auto addJump = [menu](bool forward) {
+        auto *jump = menu->addAction(forward ? qtr("&Jump Forward") : qtr("Jump Bac&kward"),
+                                     THEMIM, forward ? &PlayerController::jumpFwd : &PlayerController::jumpBwd);
+        auto update = [menu, jump, forward]() {
+            const auto *ctx = MainCtx::getInstance();
+            const int seconds = ctx ? ctx->shortJumpSeconds() : 0;
+            jump->setEnabled(THEMIM->isSeekable() && (!ctx || seconds > 0));
+            if (!ctx)
+                return;
 
-    action = menu->addAction( qtr( "Jump Bac&kward" ), THEMIM,
-             &PlayerController::jumpBwd );
-#ifndef __APPLE__ /* No icons in menus in Mac */
-    action->setIcon( ColorizedSvgIcon::colorizedIconForWidget( ":/menu/ic_fluent_skip_back_10.svg", menu ) );
+            const auto label = forward ? qtr("&Jump Forward (%1 s)") : qtr("Jump Bac&kward (%1 s)");
+            jump->setText(label.arg(seconds));
+#ifndef __APPLE__
+            const auto icon = forward ? ":/menu/ic_fluent_skip_forward_10.svg"
+                                      : ":/menu/ic_fluent_skip_back_10.svg";
+            jump->setIcon(seconds == 10 ? ColorizedSvgIcon::colorizedIconForWidget(icon, menu) : QIcon());
 #endif
+        };
+        update();
+        connect(THEMIM, &PlayerController::seekableChanged, jump, update);
+        if (auto *ctx = MainCtx::getInstance())
+            connect(ctx, &MainCtx::shortJumpSecondsChanged, jump, update);
+    };
+    addJump(true);
+    addJump(false);
 
     action = menu->addAction( qfut( I_MENU_GOTOTIME ), THEDP, &DialogsProvider::gotoTimeDialog );
     action->setShortcut( QKeySequence( "Ctrl+T" ) );

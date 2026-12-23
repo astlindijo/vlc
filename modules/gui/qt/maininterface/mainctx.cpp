@@ -453,6 +453,8 @@ void MainCtx::loadPrefs(const bool callSignals)
 
     loadFromVLCOption(m_smoothScroll, "qt-smooth-scrolling", &MainCtx::smoothScrollChanged);
 
+    loadFromVLCOption(m_shortJumpSeconds, "short-jump-size", &MainCtx::shortJumpSecondsChanged);
+
     loadFromVLCOption(m_maxVolume, "qt-max-volume", &MainCtx::maxVolumeChanged);
 
     loadFromVLCOption(m_pinVideoControls, "qt-pin-controls", &MainCtx::pinVideoControlsChanged);

@@ -218,7 +218,8 @@ T.Pane {
                 AccessibleCompat.id: "progressSlider"
 
                 Layout.fillWidth: true
-                enabled: Player.playingState === Player.PLAYING_STATE_PLAYING || Player.playingState === Player.PLAYING_STATE_PAUSED
+                enabled: Player.seekable && (Player.playingState === Player.PLAYING_STATE_PLAYING
+                                             || Player.playingState === Player.PLAYING_STATE_PAUSED)
 
                 Navigation.parentItem: root
                 Navigation.downItem: playerControlLayout
